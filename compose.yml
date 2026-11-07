@@ -93,17 +93,49 @@ services:
       - cookie_dir:/var/tmp
       - fulcrum_data:/data
 
-  valkey:
-    image: valkey/valkey:9-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+  mempool-web:
+    image: 1maa/mempool.guide:blakecoin-frontend@sha256:34f8eee49199277a493740a3955c96f21559e76169a948058d4ccf824227d072
+    depends_on:
+      mempool-api:
+        condition: service_started
     environment:
-      - VALKEY_EXTRA_FLAGS=--unixsocket /run/valkey/valkey.sock --unixsocketperm 660
-    healthcheck:
-      test: valkey-cli ping > /dev/null
-      start_interval: 125ms
-      start_period: 500ms
+      - BACKEND_HTTP_HOST=mempool-api
+      - FRONTEND_HTTP_PORT=8080
+      - MAINNET_ENABLED=false
+      - ROOT_NETWORK=signet
+      - SIGNET_ENABLED=true
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  mempool-api:
+    image: 1maa/mempool.guide:blakecoin-backend@sha256:b636527d9a29f32ed0fb2c8092d6fc6f5423b46b12f868aae4688506a3cf5e6a
+    depends_on:
+      node:
+        condition: service_healthy
+      fulcrum:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+    environment:
+      - MEMPOOL_NETWORK=signet
+      - MEMPOOL_CACHE_ENABLED=false
+      - CORE_RPC_HOST=node
+      - CORE_RPC_PORT=38332
+      - CORE_RPC_COOKIE=true
+      - CORE_RPC_COOKIE_PATH=/var/tmp/.cookie
+      - ELECTRUM_HOST=fulcrum
+      - ELECTRUM_PORT=60601
+      - ELECTRUM_TLS_ENABLED=false
+      - DATABASE_DATABASE=mempool
+      - DATABASE_HOST=mariadb
+      - DATABASE_PASSWORD=mempool
+      - DATABASE_USERNAME=mempool
+      - REDIS_ENABLED=true
+      - REDIS_UNIX_SOCKET_PATH=/run/valkey/valkey.sock
     restart: unless-stopped
     volumes:
-      - valkey_data:/data
+      - cookie_dir:/var/tmp
       - valkey_socket:/run/valkey
 
   faucet:
@@ -132,9 +164,38 @@ services:
     volumes:
       - cookie_dir:/var/tmp
 
+  mariadb:
+    image: mariadb:12.0.2@sha256:607835cd628b78e2876f6a586d0ec37b296c47683b31ef750002d3d17d3d8f7a
+    environment:
+      - MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=true
+      - MARIADB_DATABASE=mempool
+      - MARIADB_PASSWORD=mempool
+      - MARIADB_USER=mempool
+    healthcheck:
+      test: mariadb-admin ping > /dev/null
+      start_interval: 1s
+      start_period: 20s
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    environment:
+      - VALKEY_EXTRA_FLAGS=--unixsocket /run/valkey/valkey.sock --unixsocketperm 660
+    healthcheck:
+      test: valkey-cli ping > /dev/null
+      start_interval: 125ms
+      start_period: 500ms
+    restart: unless-stopped
+    volumes:
+      - valkey_data:/data
+      - valkey_socket:/run/valkey
+
 volumes:
   cookie_dir:
   fulcrum_data:
+  mariadb_data:
   node_data:
   valkey_data:
   valkey_socket:
