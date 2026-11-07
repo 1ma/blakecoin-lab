@@ -2,7 +2,7 @@ name: blakecoin-lab
 
 services:
   node:
-    image: 1maa/blakecoin:latest@sha256:fe2171dab038a150f07fe245a8db3c97566dc01c103dcb9de7f522f47cb14220
+    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
     command: >
       -chain=signet
       -listenonion=0
@@ -39,7 +39,7 @@ services:
       - node_data:/home/blakecoin/.bitcoin
 
   wallet-setup:
-    image: 1maa/blakecoin:latest@sha256:fe2171dab038a150f07fe245a8db3c97566dc01c103dcb9de7f522f47cb14220
+    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
     depends_on:
       node:
         condition: service_healthy
@@ -62,7 +62,7 @@ services:
       - cookie_dir:/var/tmp
 
   miner:
-    image: 1maa/blakecoin:signet-miner@sha256:e2d8691bfb9ad62883e5dc2e35864100ac4c4f19fedc75bdba9909b4ac4a1e50
+    image: 1maa/blakecoin:signet-miner@sha256:8975f48a4ca53626521079abf86ee12ab561f1d12b90ded751aed31e43893e49
     depends_on:
       wallet-setup:
         condition: service_completed_successfully
@@ -139,7 +139,7 @@ services:
       - valkey_socket:/run/valkey
 
   faucet:
-    image: 1maa/bbo-faucet:latest@sha256:f99003b123d7957f78d4b3050ee585030a524e13b778087d1cacfe1c3f549cd8
+    image: 1maa/bbo-faucet:latest@sha256:e7ea51bd74875203d45a57ebd3b647762074408917f25069b166aee1c6a7ff4e
     depends_on:
       node:
         condition: service_healthy
