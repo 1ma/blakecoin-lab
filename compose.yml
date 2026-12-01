@@ -2,7 +2,7 @@ name: blakecoin-lab
 
 services:
   node:
-    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
+    image: 1maa/blakecoin:latest@sha256:6e1e208054f10e086ba5a1864bb67c162989b02b0acb6f2ec40ebba3e7df6369
     command: >
       -chain=signet
       -listenonion=0
@@ -39,7 +39,7 @@ services:
       - node_data:/home/blakecoin/.bitcoin
 
   wallet-setup:
-    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
+    image: 1maa/blakecoin:latest@sha256:6e1e208054f10e086ba5a1864bb67c162989b02b0acb6f2ec40ebba3e7df6369
     depends_on:
       node:
         condition: service_healthy
@@ -62,7 +62,7 @@ services:
       - cookie_dir:/var/tmp
 
   miner:
-    image: 1maa/blakecoin:signet-miner@sha256:8975f48a4ca53626521079abf86ee12ab561f1d12b90ded751aed31e43893e49
+    image: 1maa/blakecoin:signet-miner@sha256:39286f6d9adcce42c886e22ba499150bef189f9d78420a8f83ae693df62c07ee
     depends_on:
       wallet-setup:
         condition: service_completed_successfully
@@ -94,7 +94,7 @@ services:
       - fulcrum_data:/data
 
   mempool-web:
-    image: 1maa/mempool.guide:blakecoin-frontend@sha256:34f8eee49199277a493740a3955c96f21559e76169a948058d4ccf824227d072
+    image: 1maa/mempool.guide:blakecoin-frontend@sha256:99f84407bc0b44cf6cdfbff6945f2f95a100445b54d519cd55d9c4b37bd9f3c5
     depends_on:
       mempool-api:
         condition: service_started
@@ -109,7 +109,7 @@ services:
     restart: unless-stopped
 
   mempool-api:
-    image: 1maa/mempool.guide:blakecoin-backend@sha256:b636527d9a29f32ed0fb2c8092d6fc6f5423b46b12f868aae4688506a3cf5e6a
+    image: 1maa/mempool.guide:blakecoin-backend@sha256:72f60cb929488f858f59c057a7b6a74440dff8083bf4c341302462a90fc17076
     depends_on:
       node:
         condition: service_healthy
@@ -180,7 +180,7 @@ services:
     restart: unless-stopped
 
   valkey:
-    image: valkey/valkey:9-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    image: valkey/valkey:9-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
     environment:
       - VALKEY_EXTRA_FLAGS=--unixsocket /run/valkey/valkey.sock --unixsocketperm 660
     healthcheck:
