@@ -2,7 +2,7 @@ name: blakecoin-lab
 
 services:
   node:
-    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
+    image: 1maa/blakecoin:latest@sha256:94605db486edae1f7c5e4c24d400e6c396c444d553caab13534e2b4e0b68bfab
     command: >
       -chain=signet
       -listenonion=0
@@ -39,7 +39,7 @@ services:
       - node_data:/home/blakecoin/.bitcoin
 
   wallet-setup:
-    image: 1maa/blakecoin:latest@sha256:c7ff6ab19e770de809d438a7544f102396e914e6c36c69cc79bd5f4ac5533d53
+    image: 1maa/blakecoin:latest@sha256:94605db486edae1f7c5e4c24d400e6c396c444d553caab13534e2b4e0b68bfab
     depends_on:
       node:
         condition: service_healthy
@@ -62,7 +62,7 @@ services:
       - cookie_dir:/var/tmp
 
   miner:
-    image: 1maa/blakecoin:signet-miner@sha256:8975f48a4ca53626521079abf86ee12ab561f1d12b90ded751aed31e43893e49
+    image: 1maa/blakecoin:signet-miner@sha256:f002329d24fd8e1236b1aaf90f3cdbdefef966d5743b69d116d9bc5e609a39ff
     depends_on:
       wallet-setup:
         condition: service_completed_successfully
@@ -94,7 +94,7 @@ services:
       - fulcrum_data:/data
 
   mempool-web:
-    image: 1maa/mempool.guide:blakecoin-frontend@sha256:34f8eee49199277a493740a3955c96f21559e76169a948058d4ccf824227d072
+    image: 1maa/mempool.guide:blakecoin-frontend@sha256:bbf34cdabb25b7214ec2f51011ea0fb9723993f0dbfa99d7901643a50e3c66f0
     depends_on:
       mempool-api:
         condition: service_started
@@ -109,7 +109,7 @@ services:
     restart: unless-stopped
 
   mempool-api:
-    image: 1maa/mempool.guide:blakecoin-backend@sha256:b636527d9a29f32ed0fb2c8092d6fc6f5423b46b12f868aae4688506a3cf5e6a
+    image: 1maa/mempool.guide:blakecoin-backend@sha256:eda0c47752c5ba8f609b48096267f85afd569bddf3f2eec9bd382245510dc1b3
     depends_on:
       node:
         condition: service_healthy
@@ -139,7 +139,7 @@ services:
       - valkey_socket:/run/valkey
 
   faucet:
-    image: 1maa/bbo-faucet:latest@sha256:e7ea51bd74875203d45a57ebd3b647762074408917f25069b166aee1c6a7ff4e
+    image: 1maa/bbo-faucet:latest@sha256:675f393c98ae6a0c88b0d49db2f4d6e814643c80ecf4f72d085c390c19fa1d85
     depends_on:
       node:
         condition: service_healthy
@@ -180,7 +180,7 @@ services:
     restart: unless-stopped
 
   valkey:
-    image: valkey/valkey:9-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
     environment:
       - VALKEY_EXTRA_FLAGS=--unixsocket /run/valkey/valkey.sock --unixsocketperm 660
     healthcheck:
